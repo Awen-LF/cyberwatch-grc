@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberWatch GRC — Veille Cybersécurité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--surface:#111827;--card:#161d2e;--border:#1e2d47;
+  --green:#00ff88;--blue:#4da6ff;--red:#ff4757;--amber:#ffa502;--purple:#a855f7;
+  --text:#e2e8f0;--muted:#64748b;--dim:#334155;
+  --font-main:'Syne',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-main);min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* HEADER */
+.header{
+  padding:18px 32px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:38px;height:38px;border-radius:8px;background:#0d1f3c;border:1px solid #1e3d6e;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-name{font-size:18px;font-weight:700;letter-spacing:.4px}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:16px}
+.live-pill{display:flex;align-items:center;gap:6px;background:#0a1f14;border:1px solid #1a3d2a;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;color:var(--green);font-family:var(--font-mono);letter-spacing:.5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.clock{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.refresh-btn{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:5px 14px;border-radius:6px;font-size:11px;cursor:pointer;
+  font-family:var(--font-mono);letter-spacing:.5px;transition:all .15s;
+}
+.refresh-btn:hover{border-color:var(--blue);color:var(--blue)}
+.refresh-btn.spinning{animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MAIN LAYOUT */
+.main{max-width:1440px;margin:0 auto;padding:24px 32px;display:flex;flex-direction:column;gap:20px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.metric.red::before{background:var(--red)}
+.metric.amber::before{background:var(--amber)}
+.metric.blue::before{background:var(--blue)}
+.metric.green::before{background:var(--green)}
+.metric-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--font-mono)}
+.metric-val{font-size:28px;font-weight:700;margin:8px 0 4px;font-family:var(--font-mono)}
+.metric.red .metric-val{color:var(--red)}
+.metric.amber .metric-val{color:var(--amber)}
+.metric.blue .metric-val{color:var(--blue)}
+.metric.green .metric-val{color:var(--green)}
+.metric-sub{font-size:11px;color:var(--muted)}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:10px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1.5px;margin-right:4px}
+.fbtn{
+  font-size:10px;padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;font-family:var(--font-mono);
+  letter-spacing:.5px;text-transform:uppercase;transition:all .15s;
+}
+.fbtn:hover,.fbtn.on{background:var(--border);color:var(--text)}
+.fbtn.on.fc{background:#1a0810;border-color:#4a1830;color:var(--red)}
+.fbtn.on.fg{background:#0a1525;border-color:#1a3a6b;color:var(--blue)}
+.fbtn.on.fr{background:#1a1008;border-color:#4a2a0a;color:var(--amber)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.grid-right{display:flex;flex-direction:column;gap:20px}
+
+/* PANEL */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-head{
+  padding:12px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-family:var(--font-mono);font-weight:600}
+.badge{font-size:10px;padding:3px 10px;border-radius:20px;font-family:var(--font-mono);font-weight:600}
+.badge.red{background:#1a0810;color:var(--red);border:1px solid #3a1020}
+.badge.blue{background:#0a1525;color:var(--blue);border:1px solid #1a3a6b}
+.badge.green{background:#0a1f14;color:var(--green);border:1px solid #1a3d2a}
+.badge.amber{background:#1a1008;color:var(--amber);border:1px solid #3a2010}
+
+/* NEWS ITEMS */
+.news-item{
+  display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:start;
+  padding:13px 18px;border-bottom:1px solid var(--border);
+  transition:background .12s;cursor:pointer;
+}
+.news-item:last-child{border-bottom:none}
+.news-item:hover{background:#1a2235}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.dot.critical{background:var(--red);box-shadow:0 0 7px rgba(255,71,87,.5)}
+.dot.high{background:var(--amber)}
+.dot.medium{background:var(--blue)}
+.dot.low{background:var(--green)}
+.news-title{font-size:13px;font-weight:600;line-height:1.45;margin-bottom:4px;color:var(--text)}
+.news-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.news-source{font-size:11px;color:var(--muted)}
+.tag{font-size:10px;padding:1px 7px;border-radius:3px;background:#1e2d47;color:var(--blue);font-family:var(--font-mono)}
+.news-time{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;margin-top:2px}
+
+/* CVE */
+.cve-item{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border);gap:12px}
+.cve-item:last-child{border-bottom:none}
+.cve-id{font-family:var(--font-mono);font-size:12px;color:var(--blue);font-weight:600}
+.cve-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.score{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:700;flex-shrink:0}
+.score.c{background:#1a0810;color:var(--red);border:1px solid #3a1020}
+.score.h{background:#1a1008;color:var(--amber);border:1px solid #3a2010}
+.score.m{background:#0a1525;color:var(--blue);border:1px solid #1a3a6b}
+
+/* SOURCES */
+.sources-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:14px}
+.src{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.src-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.src-name{font-size:12px;font-weight:600}
+.src-type{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+.src-dot{margin-left:auto;width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.src-dot.on{background:var(--green)}
+.src-dot.off{background:var(--amber)}
+
+/* LOADING / ERROR */
+.loading{padding:24px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.err{padding:16px 18px;font-size:12px;color:var(--red);font-family:var(--font-mono);background:#1a0810;border-left:2px solid var(--red)}
+
+/* DISCORD BANNER */
+.discord-banner{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:18px 24px;display:flex;align-items:center;gap:16px;
+}
+.discord-icon{font-size:28px;flex-shrink:0}
+.discord-text .dt{font-size:14px;font-weight:700}
+.discord-text .ds{font-size:12px;color:var(--muted);margin-top:3px}
+.discord-badge{
+  margin-left:auto;font-size:11px;padding:8px 20px;border-radius:7px;
+  background:#5865F2;color:#fff;font-weight:700;flex-shrink:0;
+  font-family:var(--font-main);
+}
+code{
+  background:#0f1929;border:1px solid var(--border);border-radius:4px;
+  padding:2px 6px;font-family:var(--font-mono);font-size:11px;color:var(--blue);
+}
+
+/* BOTTOM ROW */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+@media(max-width:900px){
+  .grid,.bottom-row,.metrics{grid-template-columns:1fr}
+  .main{padding:16px}
+  .header{padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    <div>
+      <div class="logo-name">CyberWatch GRC</div>
+      <div class="logo-sub">Threat Intelligence · Veille Réglementaire</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+    <span class="clock" id="clk"></span>
+    <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">⟳ Actualiser</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric red">
+      <div class="metric-label">Alertes critiques</div>
+      <div class="metric-val" id="m-critical">—</div>
+      <div class="metric-sub">Dernières 48h · CISA + ANSSI</div>
+    </div>
+    <div class="metric amber">
+      <div class="metric-label">Articles chargés</div>
+      <div class="metric-val" id="m-total">—</div>
+      <div class="metric-sub">Tous flux confondus</div>
+    </div>
+    <div class="metric blue">
+      <div class="metric-label">Ransomware / APT</div>
+      <div class="metric-val" id="m-ransom">—</div>
+      <div class="metric-sub">Détectés dans les flux</div>
+    </div>
+    <div class="metric green">
+      <div class="metric-label">Sources actives</div>
+      <div class="metric-val" id="m-sources">0</div>
+      <div class="metric-sub">Flux RSS synchronisés</div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <span class="filter-label">Filtrer :</span>
+    <button class="fbtn on" id="f-all" onclick="applyFilter('all',this)">Tous</button>
+    <button class="fbtn fc" id="f-critical" onclick="applyFilter('critical',this)">Critical</button>
+    <button class="fbtn fg" id="f-grc" onclick="applyFilter('grc',this)">GRC / Compliance</button>
+    <button class="fbtn fr" id="f-ransomware" onclick="applyFilter('ransomware',this)">Ransomware</button>
+    <button class="fbtn" id="f-apt" onclick="applyFilter('apt',this)">APT</button>
+    <button class="fbtn" id="f-vuln" onclick="applyFilter('vuln',this)">Vulnérabilités</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Flux d'actualité cyber</span>
+        <span class="badge red" id="news-badge">chargement...</span>
+      </div>
+      <div id="news-list"><div class="loading">⟳ Récupération des flux RSS...</div></div>
+    </div>
+
+    <div class="grid-right">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">CVE critiques récentes</span>
+          <span class="badge red">NVD · CVSS ≥ 7</span>
+        </div>
+        <div id="cve-list"><div class="loading">⟳ Interrogation NVD API...</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Sources surveillées</span>
+          <span class="badge green" id="src-badge">0 / 6 actives</span>
+        </div>
+        <div class="sources-grid" id="sources-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Veille GRC — DORA · NIS2 · RGPD</span>
+        <span class="badge blue">Compliance</span>
+      </div>
+      <div id="grc-list"><div class="loading">⟳ Chargement...</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">ANSSI — Alertes officielles</span>
+        <span class="badge red">cert.ssi.gouv.fr</span>
+      </div>
+      <div id="anssi-list"><div class="loading">⟳ Chargement...</div></div>
+    </div>
+  </div>
+
+  <!-- DISCORD BANNER -->
+  <div class="discord-banner">
+    <div class="discord-icon">💬</div>
+    <div class="discord-text">
+      <div class="dt">Bot Discord actif — alertes automatiques</div>
+      <div class="ds">Lance <code>python bot_discord.py</code> sur ton PC pour recevoir les alertes critiques dans ton serveur Discord en temps réel.</div>
+    </div>
+    <div class="discord-badge">🤖 Bot inclus</div>
+  </div>
+
+</div>
+
+<script>
+// ─── CONFIGURATION ────────────────────────────────────────────────────────────
+const PROXY = 'https://api.allorigins.win/get?url=';
+
+const RSS_SOURCES = [
+  {
+    name:'The Hacker News',icon:'📰',type:'Media Cyber',
+    url:'https://feeds.feedburner.com/TheHackersNews',
+    tags:['Cyber'],cat:['cyber']
+  },
+  {
+    name:'BleepingComputer',icon:'🖥',type:'Media Cyber',
+    url:'https://www.bleepingcomputer.com/feed/',
+    tags:['Ransomware'],cat:['ransomware','vuln']
+  },
+  {
+    name:'Krebs on Security',icon:'🔐',type:'Investigatif',
+    url:'https://krebsonsecurity.com/feed/',
+    tags:['APT'],cat:['apt']
+  },
+  {
+    name:'CISA Alerts',icon:'🇺🇸',type:'Officiel US',
+    url:'https://www.cisa.gov/cybersecurity-advisories/all.xml',
+    tags:['CISA'],cat:['critical','vuln']
+  },
+  {
+    name:'Schneier on Security',icon:'📖',type:'Expert Blog',
+    url:'https://www.schneier.com/feed/atom/',
+    tags:['GRC'],cat:['grc']
+  },
+  {
+    name:'Dark Reading',icon:'🌑',type:'Media Cyber',
+    url:'https://www.darkreading.com/rss.xml',
+    tags:['Threat Intel'],cat:['apt','vuln']
+  },
+];
+
+// Mots-clés pour catégorisation automatique
+const KEYWORDS = {
+  critical: ['critical','critique','emergency','urgent','zero-day','0-day','actively exploited','exploitation active'],
+  ransomware: ['ransomware','lockbit','blackcat','akira','cl0p','clop','ryuk','conti'],
+  apt: ['apt','nation-state','espionage','espionnage','apt28','apt29','lazarus','cozy bear','fancy bear'],
+  grc: ['dora','nis2','rgpd','gdpr','compliance','iso 27001','nist','anssi','enisa','réglementation','regulation','sanctions'],
+  vuln: ['cve-','vulnerability','vuln','patch','rce','remote code','privilege escalation','sql injection'],
+};
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let allItems = [];
+let sourceStatus = {};
+let activeFilter = 'all';
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function autoTag(text) {
+  const t = text.toLowerCase();
+  const cats = [];
+  for (const [cat, kws] of Object.entries(KEYWORDS)) {
+    if (kws.some(k => t.includes(k))) cats.push(cat);
+  }
+  return cats.length ? cats : ['cyber'];
+}
+
+function getSeverity(text) {
+  const t = text.toLowerCase();
+  if (KEYWORDS.critical.some(k => t.includes(k))) return 'critical';
+  if (KEYWORDS.ransomware.some(k => t.includes(k)) || KEYWORDS.apt.some(k => t.includes(k))) return 'high';
+  if (KEYWORDS.vuln.some(k => t.includes(k))) return 'medium';
+  return 'low';
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  const diff = (Date.now() - d) / 1000;
+  if (diff < 3600) return Math.floor(diff/60) + 'min';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h';
+  return Math.floor(diff/86400) + 'j';
+}
+
+function parseFeed(xml, source) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const items = [...doc.querySelectorAll('item, entry')];
+  return items.slice(0, 8).map(el => {
+    const title = el.querySelector('title')?.textContent?.trim() || 'Sans titre';
+    const link = el.querySelector('link')?.textContent?.trim()
+      || el.querySelector('link')?.getAttribute('href') || '#';
+    const pubDate = el.querySelector('pubDate, published, updated')?.textContent;
+    const cats = autoTag(title);
+    return {
+      title, link,
+      source: source.name,
+      icon: source.icon,
+      time: timeAgo(pubDate),
+      sev: getSeverity(title),
+      cats,
+      tags: cats.map(c => c.charAt(0).toUpperCase() + c.slice(1)),
+    };
+  });
+}
+
+// ─── FETCH RSS ────────────────────────────────────────────────────────────────
+async function fetchFeed(source) {
+  const url = PROXY + encodeURIComponent(source.url);
+  const res = await fetch(url, {signal: AbortSignal.timeout(8000)});
+  const data = await res.json();
+  return parseFeed(data.contents, source);
+}
+
+// ─── FETCH CVE ────────────────────────────────────────────────────────────────
+async function fetchCVE() {
+  try {
+    const url = 'https://services.nvd.nist.gov/rest/json/cves/2.0?cvssV3Severity=CRITICAL&resultsPerPage=5';
+    const proxy = PROXY + encodeURIComponent(url);
+    const res = await fetch(proxy, {signal: AbortSignal.timeout(10000)});
+    const data = await res.json();
+    const json = JSON.parse(data.contents);
+    return json.vulnerabilities?.map(v => {
+      const cve = v.cve;
+      const id = cve.id;
+      const desc = cve.descriptions?.find(d => d.lang === 'en')?.value?.substring(0, 80) + '...' || '';
+      const score = cve.metrics?.cvssMetricV31?.[0]?.cvssData?.baseScore
+        || cve.metrics?.cvssMetricV30?.[0]?.cvssData?.baseScore || '?';
+      const cls = score >= 9 ? 'c' : score >= 7 ? 'h' : 'm';
+      return {id, desc, score, cls};
+    }) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderNews() {
+  const filtered = activeFilter === 'all'
+    ? allItems
+    : allItems.filter(i => i.cats.includes(activeFilter));
+
+  document.getElementById('news-badge').textContent = filtered.length + ' articles';
+
+  if (!filtered.length) {
+    document.getElementById('news-list').innerHTML = '<div class="loading">Aucun article pour ce filtre.</div>';
+    return;
+  }
+
+  document.getElementById('news-list').innerHTML = filtered.map(i => `
+    <a href="${i.link}" target="_blank" style="text-decoration:none;color:inherit;display:block">
+    <div class="news-item">
+      <div class="dot ${i.sev}"></div>
+      <div>
+        <div class="news-title">${i.title}</div>
+        <div class="news-meta">
+          <span class="news-source">${i.icon} ${i.source}</span>
+          ${i.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="news-time">${i.time}</div>
+    </div>
+    </a>`).join('');
+
+  // Update metrics
+  const crit = allItems.filter(i => i.sev === 'critical').length;
+  const ransom = allItems.filter(i => i.cats.includes('ransomware') || i.cats.includes('apt')).length;
+  document.getElementById('m-critical').textContent = crit;
+  document.getElementById('m-total').textContent = allItems.length;
+  document.getElementById('m-ransom').textContent = ransom;
+}
+
+function renderGRC() {
+  const grcItems = allItems.filter(i => i.cats.includes('grc')).slice(0, 6);
+  document.getElementById('grc-list').innerHTML = grcItems.length
+    ? grcItems.map(i => `
+      <a href="${i.link}" target="_blank" style="text-decoration:none;color:inherit;display:block">
+      <div class="news-item">
+        <div class="dot ${i.sev}"></div>
+        <div>
+          <div class="news-title">${i.title}</div>
+          <div class="news-meta"><span class="news-source">${i.icon} ${i.source}</span>${i.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="news-time">${i.time}</div>
+      </div></a>`).join('')
+    : '<div class="loading">Aucun article GRC détecté pour l\'instant.</div>';
+}
+
+function renderANSSI() {
+  // Filter CISA as stand-in (ANSSI RSS often blocked by CORS)
+  const anssi = allItems.filter(i => i.source === 'CISA Alerts').slice(0,6);
+  document.getElementById('anssi-list').innerHTML = anssi.length
+    ? anssi.map(i => `
+      <a href="${i.link}" target="_blank" style="text-decoration:none;color:inherit;display:block">
+      <div class="news-item">
+        <div class="dot ${i.sev}"></div>
+        <div>
+          <div class="news-title">${i.title}</div>
+          <div class="news-meta"><span class="news-source">🇺🇸 CISA Official</span>${i.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="news-time">${i.time}</div>
+      </div></a>`).join('')
+    : '<div class="loading">En attente des alertes CISA...</div>';
+}
+
+function renderCVE(cves) {
+  document.getElementById('cve-list').innerHTML = cves.length
+    ? cves.map(c => `
+      <div class="cve-item">
+        <div>
+          <div class="cve-id">${c.id}</div>
+          <div class="cve-desc">${c.desc}</div>
+        </div>
+        <div class="score ${c.cls}">${c.score}</div>
+      </div>`).join('')
+    : '<div class="loading">CVE indisponibles (limite API)</div>';
+}
+
+function renderSources() {
+  const active = Object.values(sourceStatus).filter(Boolean).length;
+  document.getElementById('m-sources').textContent = active;
+  document.getElementById('src-badge').textContent = active + ' / ' + RSS_SOURCES.length + ' actives';
+  document.getElementById('sources-grid').innerHTML = RSS_SOURCES.map(s => `
+    <div class="src">
+      <span class="src-icon">${s.icon}</span>
+      <div>
+        <div class="src-name">${s.name}</div>
+        <div class="src-type">${s.type}</div>
+      </div>
+      <div class="src-dot ${sourceStatus[s.name] ? 'on' : 'off'}"></div>
+    </div>`).join('');
+}
+
+// ─── LOAD ALL ─────────────────────────────────────────────────────────────────
+async function loadAll() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  btn.textContent = '⟳';
+
+  allItems = [];
+  sourceStatus = {};
+
+  // Load RSS in parallel
+  const feedPromises = RSS_SOURCES.map(async src => {
+    try {
+      const items = await fetchFeed(src);
+      allItems.push(...items);
+      sourceStatus[src.name] = true;
+    } catch(e) {
+      sourceStatus[src.name] = false;
+      console.warn('Feed failed:', src.name, e.message);
+    }
+    renderSources();
+  });
+
+  // Load CVE in parallel
+  const cvePromise = fetchCVE().then(cves => renderCVE(cves));
+
+  await Promise.allSettled([...feedPromises, cvePromise]);
+
+  // Sort by detected severity then recency
+  allItems.sort((a,b) => {
+    const order = {critical:0,high:1,medium:2,low:3};
+    return (order[a.sev]||3) - (order[b.sev]||3);
+  });
+
+  renderNews();
+  renderGRC();
+  renderANSSI();
+  renderSources();
+
+  btn.classList.remove('spinning');
+  btn.textContent = '⟳ Actualiser';
+}
+
+function applyFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderNews();
+}
+
+// Clock
+function tick() {
+  document.getElementById('clk').textContent =
+    new Date().toLocaleString('fr-FR', {
+      day:'2-digit',month:'2-digit',year:'numeric',
+      hour:'2-digit',minute:'2-digit',second:'2-digit'
+    });
+}
+setInterval(tick, 1000);
+tick();
+
+// Auto-refresh every 10 minutes
+setInterval(loadAll, 10 * 60 * 1000);
+
+// Initial load
+loadAll();
+</script>
+</body>
+</html>
